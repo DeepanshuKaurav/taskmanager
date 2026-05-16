@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Task Manager</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.10.0/tabler-icons.min.css">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --bg:         #ffffff;
+      --bg2:        #f7f7f5;
+      --bg3:        #f0efe9;
+      --text:       #1a1a1a;
+      --text2:      #6b6b6b;
+      --text3:      #9b9b9b;
+      --border:     rgba(0,0,0,0.12);
+      --border2:    rgba(0,0,0,0.22);
+      --radius:     8px;
+      --radius-lg:  12px;
+      --green:      #1D9E75;
+      --amber:      #EF9F27;
+      --red:        #E24B4A;
+    }
+    body { font-family: system-ui, -apple-system, sans-serif; font-size: 13px; color: var(--text); background: var(--bg2); }
+    #app { max-width: 860px; margin: 0 auto; padding: 1rem; }
+    .screen { display: none; }
+    .screen.active { display: block; }
+
+    /* Login */
+    #login-screen { display: flex; align-items: center; justify-content: center; min-height: 100vh; }
+    .login-card { background: var(--bg); border: 0.5px solid var(--border); border-radius: var(--radius-lg); padding: 2rem; width: 300px; }
+    .login-card h2 { font-size: 16px; font-weight: 500; margin-bottom: 4px; }
+    .login-card p { font-size: 12px; color: var(--text2); margin-bottom: 1.2rem; }
+
+    /* Form elements */
+    .field { margin-bottom: 12px; }
+    .field label { display: block; font-size: 12px; color: var(--text2); margin-bottom: 4px; }
+    .field input, .field select, input, select { width: 100%; padding: 7px 10px; border: 0.5px solid var(--border2); border-radius: var(--radius); background: var(--bg); color: var(--text); font-size: 13px; font-family: inherit; }
+    .form-row { display: flex; gap: 8px; flex-wrap: wrap; align-items: flex-end; margin-bottom: 10px; }
+    .form-row .fld { display: flex; flex-direction: column; gap: 3px; flex: 1; min-width: 105px; }
+    .form-row label { font-size: 11px; color: var(--text2); }
+    .form-row input, .form-row select { padding: 6px 8px; }
+
+    /* Buttons */
+    button, .btn { padding: 6px 13px; border: 0.5px solid var(--border2); border-radius: var(--radius); background: var(--bg); color: var(--text); font-size: 13px; font-family: inherit; cursor: pointer; }
+    button:hover, .btn:hover { background: var(--bg2); }
+    .btn-primary { background: var(--text); color: var(--bg); border-color: var(--text); }
+    .btn-primary:hover { opacity: 0.85; }
+    .btn-primary.full { width: 100%; }
+    .btn-danger { border-color: rgba(226,75,74,0.4); color: var(--red); }
+    .btn-danger:hover { background: rgba(226,75,74,0.08); }
+    .btn-success { border-color: rgba(29,158,117,0.5); color: #085041; background: #E1F5EE; }
+
+    /* Layout */
+    .topbar { display: flex; align-items: center; justify-content: space-between; padding: 10px 0 12px; border-bottom: 0.5px solid var(--border); margin-bottom: 12px; flex-wrap: wrap; gap: 8px; background: var(--bg2); position: sticky; top: 0; z-index: 10; }
+    .topbar-left { display: flex; align-items: center; gap: 10px; }
+    .topbar-right { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+    .av { width: 28px; height: 28px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 10px; font-weight: 500; }
+    .role-badge { font-size: 11px; padding: 2px 8px; border-radius: 99px; background: var(--bg3); color: var(--text2); }
+
+    /* Tabs */
+    .tabs { display: flex; gap: 4px; margin-bottom: 12px; flex-wrap: wrap; }
+    .tab { padding: 5px 12px; border-radius: 99px; border: 0.5px solid var(--border); font-size: 12px; cursor: pointer; background: var(--bg); color: var(--text2); }
+    .tab.active { background: var(--text); color: var(--bg); border-color: var(--text); }
+
+    /* Cards */
+    .section { background: var(--bg); border: 0.5px solid var(--border); border-radius: var(--radius-lg); padding: 1rem; margin-bottom: 12px; }
+    .section-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px; flex-wrap: wrap; gap: 6px; }
+    .section-head h3 { font-size: 14px; font-weight: 500; }
+    .stats-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(90px, 1fr)); gap: 8px; margin-bottom: 12px; }
+    .stat-card { background: var(--bg3); border-radius: var(--radius); padding: 10px 12px; }
+    .stat-card .n { font-size: 20px; font-weight: 500; }
+    .stat-card .l { font-size: 11px; color: var(--text2); margin-top: 1px; }
+
+    /* Table */
+    .tbl-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: 12px; }
+    th { font-size: 11px; font-weight: 500; color: var(--text2); padding: 6px 8px; text-align: left; border-bottom: 0.5px solid var(--border); white-space: nowrap; }
+    td { padding: 6px 8px; border-bottom: 0.5px solid var(--border); vertical-align: middle; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 180px; }
+    tr:last-child td { border-bottom: none; }
+    tr.trow:hover td { background: var(--bg2); }
+    tr.done-row td { opacity: 0.45; }
+    tr.done-row .tname { text-decoration: line-through; }
+    tr.oo-row td { background: rgba(239,159,39,0.06); }
+    tr.oo-row:hover td { background: rgba(239,159,39,0.12); }
+
+    /* Badges */
+    .badge { display: inline-block; font-size: 10px; padding: 2px 7px; border-radius: 99px; font-weight: 500; white-space: nowrap; }
+    .f-D { background: #E1F5EE; color: #085041; } .f-W { background: #E6F1FB; color: #0C447C; }
+    .f-M { background: #FAEEDA; color: #633806; } .f-Q { background: #FBEAF0; color: #72243E; }
+    .f-HY { background: #EEEDFE; color: #3C3489; } .f-Y { background: #FCEBEB; color: #791F1F; }
+    .f-ONE { background: #FAEEDA; color: #633806; border: 0.5px solid #EF9F27; }
+
+    /* Score chips */
+    .score-g { background: #E1F5EE; color: #085041; border-radius: var(--radius); padding: 3px 9px; font-size: 11px; font-weight: 500; }
+    .score-y { background: #FAEEDA; color: #633806; border-radius: var(--radius); padding: 3px 9px; font-size: 11px; font-weight: 500; }
+    .score-r { background: #FCEBEB; color: #791F1F; border-radius: var(--radius); padding: 3px 9px; font-size: 11px; font-weight: 500; }
+    .score-bar { display: flex; height: 8px; border-radius: 99px; overflow: hidden; }
+    .dot-g { background: var(--green); } .dot-y { background: var(--amber); } .dot-r { background: var(--red); }
+
+    /* Checkbox */
+    .cb { width: 14px; height: 14px; border-radius: 3px; border: 0.5px solid var(--border2); appearance: none; -webkit-appearance: none; cursor: pointer; background: var(--bg); display: block; flex-shrink: 0; }
+    .cb:checked { background: var(--green); border-color: var(--green); }
+    .cb:checked::after { content: '✓'; display: block; color: #fff; font-size: 10px; text-align: center; line-height: 14px; }
+
+    /* Progress bar */
+    .pbar { background: var(--bg3); border-radius: 99px; height: 4px; overflow: hidden; margin-top: 3px; }
+    .pfill { height: 100%; border-radius: 99px; background: var(--green); }
+
+    /* Week nav */
+    .week-nav { display: flex; align-items: center; gap: 10px; margin-bottom: 14px; flex-wrap: wrap; }
+    .week-label { font-size: 14px; font-weight: 500; min-width: 200px; text-align: center; }
+
+    /* Weekly grid */
+    .week-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; margin-bottom: 16px; }
+    .week-day-col { border: 0.5px solid var(--border); border-radius: var(--radius-lg); overflow: hidden; min-height: 110px; }
+    .wday-hdr { padding: 6px 4px; background: var(--bg2); border-bottom: 0.5px solid var(--border); text-align: center; }
+    .wday-hdr .dow { font-size: 11px; color: var(--text2); font-weight: 500; }
+    .wday-hdr .dom { font-size: 15px; font-weight: 500; margin-top: 1px; }
+    .wday-hdr.today-hdr { background: var(--text); }
+    .wday-hdr.today-hdr .dow, .wday-hdr.today-hdr .dom { color: #fff; }
+    .wday-body { padding: 4px; }
+    .wpill { font-size: 10px; border-radius: 3px; padding: 2px 4px; margin-bottom: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; cursor: pointer; line-height: 1.4; display: block; }
+    .wpill.done { opacity: 0.4; text-decoration: line-through; }
+    .wpill.oo-wpill { border: 1px solid var(--amber); background: #FAEEDA; color: #633806; font-weight: 500; }
+    .pill-D { background: #E1F5EE; color: #085041; } .pill-W { background: #E6F1FB; color: #0C447C; }
+    .pill-M { background: #FAEEDA; color: #633806; } .pill-Q { background: #FBEAF0; color: #72243E; }
+    .pill-HY { background: #EEEDFE; color: #3C3489; } .pill-Y { background: #FCEBEB; color: #791F1F; }
+    .week-day-col.selected { outline: 1.5px solid var(--text); outline-offset: -1px; }
+
+    /* Day detail */
+    .day-panel { background: var(--bg); border: 0.5px solid var(--border); border-radius: var(--radius-lg); padding: 1rem; margin-bottom: 14px; }
+    .day-task-row { display: flex; align-items: center; gap: 8px; padding: 7px 0; border-bottom: 0.5px solid var(--border); }
+    .day-task-row:last-child { border-bottom: none; }
+    .day-task-row.oo-task { background: rgba(239,159,39,0.07); border-radius: var(--radius); padding: 7px 8px; margin: 0 -8px; border-bottom: 0.5px solid rgba(239,159,39,0.25); }
+
+    /* List week sections */
+    .week-day-section { padding: 8px 0 4px; margin-top: 8px; display: flex; align-items: center; gap: 10px; }
+    .week-day-section:first-child { margin-top: 0; }
+    .week-day-section-label { font-size: 12px; font-weight: 500; color: var(--text2); white-space: nowrap; }
+    .week-day-section-line { flex: 1; height: 0.5px; background: var(--border); }
+
+    /* Assignee grid */
+    .user-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(175px, 1fr)); gap: 8px; }
+    .user-card { background: var(--bg); border: 0.5px solid var(--border); border-radius: var(--radius-lg); padding: 10px 12px; display: flex; align-items: center; gap: 10px; }
+    .user-card .info { flex: 1; min-width: 0; }
+    .user-card .nm { font-size: 13px; font-weight: 500; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .user-card .rl { font-size: 11px; color: var(--text2); }
+
+    /* Upload */
+    .upload-zone { border: 1.5px dashed var(--border2); border-radius: var(--radius-lg); padding: 1.5rem; text-align: center; cursor: pointer; background: var(--bg2); }
+    .upload-zone:hover { background: var(--bg3); }
+    .upload-zone input[type=file] { display: none; }
+    .import-ok { background: #E1F5EE; color: #085041; border-radius: var(--radius); padding: 8px 12px; font-size: 12px; }
+    .import-fail { background: #FCEBEB; color: #791F1F; border-radius: var(--radius); padding: 8px 12px; font-size: 12px; }
+
+    /* Misc */
+    .err { color: var(--red); font-size: 12px; margin-top: 8px; display: none; }
+    .msg-ok { color: var(--green); font-size: 12px; }
+    .msg-err { color: var(--red); font-size: 12px; }
+    .due-past { color: #A32D2D; font-weight: 500; }
+    .due-today { color: #D85A30; font-weight: 500; }
+    .empty-msg { padding: 1.2rem; text-align: center; color: var(--text2); font-size: 12px; }
+    .ctrl-row { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 10px; align-items: center; }
+    .ctrl-row input[type=search], .ctrl-row select { font-size: 12px; padding: 5px 8px; width: auto; }
+    .saving { display: inline-block; width: 6px; height: 6px; border-radius: 50%; background: var(--green); margin-left: 4px; opacity: 0; transition: opacity 0.3s; }
+    .saving.show { opacity: 1; }
+    .spinner { display: flex; align-items: center; justify-content: center; min-height: 300px; font-size: 13px; color: var(--text2); }
+    .oo-week-banner { font-size: 12px; color: #633806; background: #FAEEDA; padding: 3px 10px; border-radius: 99px; border: 0.5px solid var(--amber); }
+  </style>
+</head>
+<body>
+<div id="app">
+  <div class="spinner" id="spinner">Loading…</div>
+
+  <!-- LOGIN -->
+  <div id="login-screen" class="screen">
+    <div class="login-card">
+      <h2>Task manager</h2>
+      <p>Sign in to your account</p>
+      <div class="field"><label>Username</label><input id="li-user" type="text" autocomplete="off" onkeydown="if(event.key==='Enter')doLogin()"></div>
+      <div class="field"><label>Password</label><input id="li-pass" type="password" onkeydown="if(event.key==='Enter')doLogin()"></div>
+      <button class="btn-primary full" onclick="doLogin()">Sign in</button>
+      <div class="err" id="li-err">Incorrect username or password.</div>
+    </div>
+  </div>
+
+  <!-- ADMIN/MD SCREEN (full content rendered by JS) -->
+  <div id="admin-screen" class="screen"></div>
+
+  <!-- ASSIGNEE SCREEN (full content rendered by JS) -->
+  <div id="assignee-screen" class="screen"></div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
