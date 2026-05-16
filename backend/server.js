@@ -16,8 +16,8 @@ const PORT = process.env.PORT || 3000;
 app.use(cors({ origin: process.env.FRONTEND_URL || '*' }));
 app.use(express.json());
 
-// Serve frontend static files from /public
-app.use(express.static(path.join(__dirname, '../frontend')));
+// Serve frontend static files from the public/ folder inside backend/
+app.use(express.static(path.join(__dirname, 'public')));
 
 // API routes
 app.use('/api/auth',     authRoutes);
@@ -32,7 +32,7 @@ app.get('/api/health', (_req, res) => res.json({ status: 'ok', ts: new Date() })
 
 // All other routes serve the frontend SPA
 app.get('*', (_req, res) =>
-  res.sendFile(path.join(__dirname, '../frontend/index.html'))
+  res.sendFile(path.join(__dirname, 'public', 'index.html'))
 );
 
 app.listen(PORT, () => console.log(`Task Manager running on port ${PORT}`));
